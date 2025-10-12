@@ -1,10 +1,10 @@
-import Groq from 'groq-sdk';
-import fs from 'fs';
-import path from 'path';
+const Groq = require("groq-sdk").default;
+const fs = require("fs");
+const path = require("path");
 
 // Initialize Groq client
 const groqClient = new Groq({
-  apiKey: process.env.GROQ_API_KEY
+  apiKey: process.env.GROQ_API_KEY,
 });
 
 // PDF content
@@ -12,42 +12,42 @@ let pdfContent = null;
 
 function getPDFContent() {
   if (pdfContent) return pdfContent;
-  
+
   try {
-    const pdfPath = path.join(process.cwd(), 'pdf-content.txt');
-    pdfContent = fs.readFileSync(pdfPath, 'utf8');
+    const pdfPath = path.join(process.cwd(), "pdf-content.txt");
+    pdfContent = fs.readFileSync(pdfPath, "utf8");
     return pdfContent;
   } catch (error) {
-    console.error('Error reading PDF content:', error);
+    console.error("Error reading PDF content:", error);
     return null;
   }
 }
 
-export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+module.exports = async function handler(req, res) {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 
-  if (req.method === 'OPTIONS') {
+  if (req.method === "OPTIONS") {
     res.status(200).end();
     return;
   }
 
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
+  if (req.method !== "POST") {
+    return res.status(405).json({ error: "Method not allowed" });
   }
 
   const { message } = req.body;
-  
+
   if (!message) {
-    return res.status(400).json({ error: 'No message provided' });
+    return res.status(400).json({ error: "No message provided" });
   }
 
   try {
     // Get PDF content
     const pdfText = getPDFContent();
     if (!pdfText) {
-      return res.status(500).json({ error: 'PDF content not available' });
+      return res.status(500).json({ error: "PDF content not available" });
     }
 
     const systemPrompt = `You are a helpful assistant that answers questions based on the GIKI Undergraduate Admissions Policy document. 
@@ -70,30 +70,29 @@ Answer the user's question based on the information provided in this document.`;
       messages: [
         {
           role: "system",
-          content: systemPrompt
+          content: systemPrompt,
         },
         {
           role: "user",
-          content: message
-        }
+          content: message,
+        },
       ],
       model: "llama-3.3-70b-versatile",
       temperature: 0.7,
-      max_tokens: 1000
+      max_tokens: 1000,
     });
 
     const answer = response.choices[0].message.content;
 
     res.status(200).json({
       response: answer,
-      status: 'success'
+      status: "success",
     });
-
   } catch (error) {
-    console.error('Error calling Groq API:', error);
+    console.error("Error calling Groq API:", error);
     res.status(500).json({
-      error: 'Sorry, I encountered an error while processing your request.',
-      details: error.message
+      error: "Sorry, I encountered an error while processing your request.",
+      details: error.message,
     });
   }
-}
+};

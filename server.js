@@ -1,34 +1,40 @@
-const express = require('express');
-const path = require('path');
-const fs = require('fs');
+require("dotenv").config();
+const express = require("express");
+const path = require("path");
+const fs = require("fs");
 
 // Import our serverless functions
-const chatHandler = require('./api/chat');
-const healthHandler = require('./api/health');
+const chatHandler = require("./api/chat");
+const healthHandler = require("./api/health");
+const feedbackHandler = require("./api/feedback");
 
 const app = express();
 const PORT = 3000;
 
 // Middleware
 app.use(express.json());
-app.use(express.static('.'));
+app.use(express.static("."));
 
 // Routes
-app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'index.html'));
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "index.html"));
 });
 
-app.post('/api/chat', (req, res) => {
+app.post("/api/chat", (req, res) => {
   chatHandler(req, res);
 });
 
-app.get('/api/health', (req, res) => {
+app.get("/api/health", (req, res) => {
   healthHandler(req, res);
+});
+
+app.post("/api/feedback", (req, res) => {
+  feedbackHandler(req, res);
 });
 
 // Start server
 app.listen(PORT, () => {
   console.log(`🚀 GIKI Chatbot running locally at http://localhost:${PORT}`);
-  console.log(`📄 PDF content loaded: ${fs.existsSync('pdf-content.txt') ? 'Yes' : 'No'}`);
+  console.log(`📄 PDF content loaded: ${fs.existsSync("pdf-content.txt") ? "Yes" : "No"}`);
   console.log(`🤖 Ready to chat!`);
 });

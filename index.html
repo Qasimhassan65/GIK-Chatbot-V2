@@ -1,336 +1,751 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>GIKI Admissions Policy Chatbot</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
 
+      :root {
+        --primary-dark: #2a3242;
+        --secondary-light: #f5f5f5;
+        --accent-red: #b22222;
+        --text-dark: #333333;
+        --text-light: #ffffff;
+        --border-light: #dddddd;
+        --border-lighter: #eeeeee;
+        --shadow: rgba(0, 0, 0, 0.08);
+        --shadow-hover: rgba(0, 0, 0, 0.12);
+      }
+
+      body {
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: var(--primary-dark);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      .chat-container {
+        width: 100%;
+        max-width: 900px;
+        height: 85vh;
+        max-height: 750px;
+        background: var(--text-light);
+        border-radius: 16px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .chat-header {
+        background: var(--primary-dark);
+        color: var(--text-light);
+        padding: 24px 32px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        border-bottom: 3px solid var(--accent-red);
+      }
+
+      .logo-container {
+        width: 50px;
+        height: 50px;
+        background: var(--text-light);
+        border-radius: 10px;
+        padding: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      }
+
+      .logo-container img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+
+      .header-text {
+        flex: 1;
+      }
+
+      .header-title {
+        font-size: 1.5em;
+        font-weight: 600;
+        margin-bottom: 4px;
+        letter-spacing: -0.02em;
+      }
+
+      .header-subtitle {
+        font-size: 0.9em;
+        opacity: 0.85;
+        font-weight: 400;
+      }
+
+      .chat-messages {
+        flex: 1;
+        padding: 28px;
+        overflow-y: auto;
+        background: var(--secondary-light);
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .chat-messages::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .chat-messages::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .chat-messages::-webkit-scrollbar-thumb {
+        background: #cccccc;
+        border-radius: 3px;
+      }
+
+      .chat-messages::-webkit-scrollbar-thumb:hover {
+        background: #aaaaaa;
+      }
+
+      .message {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        animation: fadeIn 0.3s ease-in;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .message.user {
+        align-items: flex-end;
+      }
+
+      .message.bot {
+        align-items: flex-start;
+      }
+
+      .message-content {
+        max-width: 75%;
+        padding: 14px 18px;
+        border-radius: 12px;
+        word-wrap: break-word;
+        line-height: 1.6;
+        font-size: 0.95em;
+      }
+
+      .message.user .message-content {
+        background: var(--accent-red);
+        color: var(--text-light);
+        border-bottom-right-radius: 4px;
+        box-shadow: 0 2px 8px var(--shadow);
+      }
+
+      .message.bot .message-content {
+        background: var(--text-light);
+        color: var(--text-dark);
+        border: 1px solid var(--border-light);
+        border-bottom-left-radius: 4px;
+        box-shadow: 0 2px 8px var(--shadow);
+      }
+
+      .message.bot .message-content strong {
+        color: var(--accent-red);
+        font-weight: 600;
+      }
+
+      /* Feedback buttons */
+      .feedback-buttons {
+        display: flex;
+        gap: 8px;
+        margin-top: 8px;
+        align-items: center;
+      }
+
+      .feedback-btn {
+        background: transparent;
+        border: 1px solid var(--border-light);
+        border-radius: 8px;
+        padding: 6px 12px;
+        cursor: pointer;
+        font-size: 0.85em;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        color: var(--text-dark);
+      }
+
+      .feedback-btn:hover:not(:disabled) {
+        background: var(--secondary-light);
+        border-color: var(--accent-red);
+        transform: translateY(-1px);
+      }
+
+      .feedback-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .feedback-btn.active {
+        background: var(--accent-red);
+        color: var(--text-light);
+        border-color: var(--accent-red);
+      }
+
+      .feedback-btn.active.positive {
+        background: #22c55e;
+        border-color: #22c55e;
+      }
+
+      /* Feedback input */
+      .feedback-input-container {
+        margin-top: 8px;
+        animation: slideDown 0.3s ease-in;
+      }
+
+      @keyframes slideDown {
+        from {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .feedback-input {
+        width: 100%;
+        max-width: 400px;
+        padding: 10px 12px;
+        border: 2px solid var(--border-light);
+        border-radius: 8px;
+        font-size: 0.85em;
+        font-family: "Inter", sans-serif;
+        resize: vertical;
+        min-height: 60px;
+        outline: none;
+        transition: border-color 0.3s ease;
+      }
+
+      .feedback-input:focus {
+        border-color: var(--accent-red);
+      }
+
+      .feedback-submit-btn {
+        margin-top: 6px;
+        padding: 6px 16px;
+        background: var(--accent-red);
+        color: var(--text-light);
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 0.85em;
+        font-weight: 600;
+        transition: all 0.3s ease;
+      }
+
+      .feedback-submit-btn:hover {
+        background: #8b0000;
+      }
+
+      .feedback-status {
+        font-size: 0.8em;
+        color: #666;
+        margin-top: 4px;
+        font-style: italic;
+      }
+
+      .chat-input-container {
+        padding: 24px 28px;
+        background: var(--text-light);
+        border-top: 1px solid var(--border-light);
+      }
+
+      .chat-input-form {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .chat-input {
+        flex: 1;
+        padding: 14px 20px;
+        border: 2px solid var(--border-light);
+        border-radius: 12px;
+        font-size: 15px;
+        font-family: "Inter", sans-serif;
+        outline: none;
+        transition: all 0.3s ease;
+        background: var(--secondary-light);
+        color: var(--text-dark);
+      }
+
+      .chat-input:focus {
+        border-color: var(--accent-red);
+        background: var(--text-light);
+        box-shadow: 0 0 0 3px rgba(178, 34, 34, 0.1);
+      }
+
+      .chat-input::placeholder {
+        color: #999999;
+      }
+
+      .send-button {
+        padding: 14px 28px;
+        background: var(--accent-red);
+        color: var(--text-light);
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: 600;
+        font-family: "Inter", sans-serif;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(178, 34, 34, 0.3);
+      }
+
+      .send-button:hover:not(:disabled) {
+        background: #8b0000;
+        box-shadow: 0 4px 12px rgba(178, 34, 34, 0.4);
+        transform: translateY(-1px);
+      }
+
+      .send-button:active:not(:disabled) {
+        transform: translateY(0);
+      }
+
+      .send-button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .typing-indicator {
+        display: none;
+        padding: 14px 18px;
+        background: var(--text-light);
+        border: 1px solid var(--border-light);
+        border-radius: 12px;
+        border-bottom-left-radius: 4px;
+        max-width: 70px;
+        box-shadow: 0 2px 8px var(--shadow);
+      }
+
+      .typing-dots {
+        display: flex;
+        gap: 5px;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .typing-dot {
+        width: 8px;
+        height: 8px;
+        background: var(--accent-red);
+        border-radius: 50%;
+        animation: typing 1.4s infinite ease-in-out;
+      }
+
+      .typing-dot:nth-child(1) {
+        animation-delay: -0.32s;
+      }
+      .typing-dot:nth-child(2) {
+        animation-delay: -0.16s;
+      }
+
+      @keyframes typing {
+        0%,
+        80%,
+        100% {
+          transform: scale(0.7);
+          opacity: 0.4;
+        }
+        40% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      .welcome-message {
+        text-align: center;
+        color: #666666;
+        font-size: 0.95em;
+        line-height: 1.6;
+        padding: 20px;
+        background: var(--text-light);
+        border-radius: 12px;
+        border: 1px solid var(--border-lighter);
+        margin: 10px auto;
+        max-width: 500px;
+      }
+
+      .welcome-message strong {
+        color: var(--accent-red);
+        font-weight: 600;
+      }
+
+      .error-message {
+        background: #fff5f5 !important;
+        color: var(--accent-red) !important;
+        border: 1px solid #ffcccc !important;
+      }
+
+      /* Responsive Design */
+      @media (max-width: 768px) {
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+          padding: 10px;
         }
 
         .chat-container {
-            width: 90%;
-            max-width: 800px;
-            height: 600px;
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
+          height: 90vh;
+          border-radius: 12px;
         }
 
         .chat-header {
-            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-            color: white;
-            padding: 20px;
-            text-align: center;
-            font-size: 1.5em;
-            font-weight: bold;
+          padding: 20px 24px;
+        }
+
+        .logo-container {
+          width: 45px;
+          height: 45px;
+        }
+
+        .header-title {
+          font-size: 1.3em;
+        }
+
+        .header-subtitle {
+          font-size: 0.85em;
         }
 
         .chat-messages {
-            flex: 1;
-            padding: 20px;
-            overflow-y: auto;
-            background: #f8f9fa;
-        }
-
-        .message {
-            margin-bottom: 15px;
-            display: flex;
-            align-items: flex-start;
-        }
-
-        .message.user {
-            justify-content: flex-end;
-        }
-
-        .message.bot {
-            justify-content: flex-start;
+          padding: 20px 16px;
         }
 
         .message-content {
-            max-width: 70%;
-            padding: 12px 16px;
-            border-radius: 18px;
-            word-wrap: break-word;
-            line-height: 1.4;
-        }
-
-        .message.user .message-content {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border-bottom-right-radius: 5px;
-        }
-
-        .message.bot .message-content {
-            background: white;
-            color: #333;
-            border: 1px solid #e1e5e9;
-            border-bottom-left-radius: 5px;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-            white-space: pre-wrap;
-            line-height: 1.6;
+          max-width: 85%;
+          font-size: 0.9em;
         }
 
         .chat-input-container {
-            padding: 20px;
-            background: white;
-            border-top: 1px solid #e1e5e9;
+          padding: 20px 16px;
         }
 
         .chat-input-form {
-            display: flex;
-            gap: 10px;
-        }
-
-        .chat-input {
-            flex: 1;
-            padding: 12px 16px;
-            border: 2px solid #e1e5e9;
-            border-radius: 25px;
-            font-size: 16px;
-            outline: none;
-            transition: border-color 0.3s ease;
-        }
-
-        .chat-input:focus {
-            border-color: #667eea;
+          gap: 10px;
         }
 
         .send-button {
-            padding: 12px 24px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            border-radius: 25px;
-            cursor: pointer;
-            font-size: 16px;
-            font-weight: bold;
-            transition: transform 0.2s ease;
+          padding: 14px 20px;
+          font-size: 14px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .header-title {
+          font-size: 1.1em;
         }
 
-        .send-button:hover {
-            transform: translateY(-2px);
+        .header-subtitle {
+          display: none;
         }
 
-        .send-button:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-            transform: none;
+        .chat-input {
+          font-size: 14px;
+          padding: 12px 16px;
         }
 
-        .typing-indicator {
-            display: none;
-            padding: 12px 16px;
-            background: white;
-            border: 1px solid #e1e5e9;
-            border-radius: 18px;
-            border-bottom-left-radius: 5px;
-            max-width: 70%;
-            margin-bottom: 15px;
+        .send-button {
+          padding: 12px 18px;
         }
-
-        .typing-dots {
-            display: flex;
-            gap: 4px;
-        }
-
-        .typing-dot {
-            width: 8px;
-            height: 8px;
-            background: #667eea;
-            border-radius: 50%;
-            animation: typing 1.4s infinite ease-in-out;
-        }
-
-        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
-        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
-
-        @keyframes typing {
-            0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
-            40% { transform: scale(1); opacity: 1; }
-        }
-
-        .welcome-message {
-            text-align: center;
-            color: #666;
-            font-style: italic;
-            margin: 20px 0;
-        }
-
-        .error-message {
-            background: #ffebee;
-            color: #c62828;
-            border: 1px solid #ffcdd2;
-        }
-
-        @media (max-width: 600px) {
-            .chat-container {
-                width: 95%;
-                height: 500px;
-            }
-            
-            .message-content {
-                max-width: 85%;
-            }
-            
-            .chat-header {
-                font-size: 1.2em;
-                padding: 15px;
-            }
-        }
+      }
     </style>
-</head>
-<body>
+  </head>
+  <body>
     <div class="chat-container">
-        <div class="chat-header">
-            🎓 GIKI Admissions Policy Assistant
+      <div class="chat-header">
+        <div class="logo-container">
+          <img src="giki-logo.png" alt="GIKI Logo" />
         </div>
-        
-        <div class="chat-messages" id="chatMessages">
-            <div class="welcome-message">
-                Welcome! I'm here to help you with questions about GIKI's Undergraduate Admissions Policy. 
-                Ask me anything about admission requirements, procedures, or policies!
-            </div>
+        <div class="header-text">
+          <div class="header-title">GIKI Admissions Assistant</div>
+          <div class="header-subtitle">Ask anything about undergraduate admissions policy</div>
         </div>
-        
-        <div class="typing-indicator" id="typingIndicator">
-            <div class="typing-dots">
-                <div class="typing-dot"></div>
-                <div class="typing-dot"></div>
-                <div class="typing-dot"></div>
-            </div>
+      </div>
+
+      <div class="chat-messages" id="chatMessages">
+        <div class="welcome-message">
+          <strong>Welcome to GIKI Admissions Assistant!</strong><br />
+          I'm here to help you with questions about GIKI's Undergraduate Admissions Policy. Ask me about admission requirements, procedures, eligibility criteria, or any policy-related questions.
         </div>
-        
-        <div class="chat-input-container">
-            <form class="chat-input-form" id="chatForm">
-                <input 
-                    type="text" 
-                    class="chat-input" 
-                    id="messageInput" 
-                    placeholder="Ask about GIKI admissions policy..."
-                    autocomplete="off"
-                >
-                <button type="submit" class="send-button" id="sendButton">
-                    Send
-                </button>
-            </form>
+      </div>
+
+      <div class="typing-indicator" id="typingIndicator">
+        <div class="typing-dots">
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
         </div>
+      </div>
+
+      <div class="chat-input-container">
+        <form class="chat-input-form" id="chatForm">
+          <input type="text" class="chat-input" id="messageInput" placeholder="Type your question here..." autocomplete="off" />
+          <button type="submit" class="send-button" id="sendButton">Send</button>
+        </form>
+      </div>
     </div>
 
     <script>
-        const chatMessages = document.getElementById('chatMessages');
-        const messageInput = document.getElementById('messageInput');
-        const sendButton = document.getElementById('sendButton');
-        const chatForm = document.getElementById('chatForm');
-        const typingIndicator = document.getElementById('typingIndicator');
+      const chatMessages = document.getElementById("chatMessages");
+      const messageInput = document.getElementById("messageInput");
+      const sendButton = document.getElementById("sendButton");
+      const chatForm = document.getElementById("chatForm");
+      const typingIndicator = document.getElementById("typingIndicator");
 
-        function formatResponse(text) {
-            // Convert markdown-style formatting to HTML
-            return text
-                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-                .replace(/\*(.*?)\*/g, '<em>$1</em>')
-                .replace(/^\- (.*$)/gm, '• $1')
-                .replace(/^\* (.*$)/gm, '• $1')
-                .replace(/\n/g, '<br>');
+      // Track conversation history
+      let conversationHistory = [];
+      let sessionId = `sess_${Date.now()}`;
+
+      function formatResponse(text) {
+        // Convert markdown-style formatting to HTML
+        return text
+          .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+          .replace(/\*(.*?)\*/g, "<em>$1</em>")
+          .replace(/^\- (.*$)/gm, "• $1")
+          .replace(/^\* (.*$)/gm, "• $1")
+          .replace(/\n/g, "<br>");
+      }
+
+      function createFeedbackButtons(messageData, messageWrapper) {
+        const feedbackContainer = document.createElement("div");
+        feedbackContainer.className = "feedback-buttons";
+
+        const thumbsUpBtn = document.createElement("button");
+        thumbsUpBtn.className = "feedback-btn";
+        thumbsUpBtn.innerHTML = "👍 Helpful";
+        thumbsUpBtn.onclick = () => handleFeedback("positive", messageData, feedbackContainer);
+
+        const thumbsDownBtn = document.createElement("button");
+        thumbsDownBtn.className = "feedback-btn";
+        thumbsDownBtn.innerHTML = "👎 Not helpful";
+        thumbsDownBtn.onclick = () => handleFeedback("negative", messageData, feedbackContainer);
+
+        feedbackContainer.appendChild(thumbsUpBtn);
+        feedbackContainer.appendChild(thumbsDownBtn);
+        messageWrapper.appendChild(feedbackContainer);
+      }
+
+      function handleFeedback(type, messageData, feedbackContainer) {
+        const buttons = feedbackContainer.querySelectorAll(".feedback-btn");
+        buttons.forEach((btn) => (btn.disabled = true));
+
+        // Mark the clicked button as active
+        const clickedBtn = Array.from(buttons).find((btn) => btn.innerHTML.includes(type === "positive" ? "👍" : "👎"));
+        if (clickedBtn) {
+          clickedBtn.classList.add("active");
+          if (type === "positive") {
+            clickedBtn.classList.add("positive");
+          }
         }
 
-        function addMessage(content, isUser = false, isError = false) {
-            const messageDiv = document.createElement('div');
-            messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
-            
-            const contentDiv = document.createElement('div');
-            contentDiv.className = 'message-content';
-            if (isError) {
-                contentDiv.classList.add('error-message');
-            }
-            
-            if (isUser || isError) {
-                contentDiv.textContent = content;
-            } else {
-                contentDiv.innerHTML = formatResponse(content);
-            }
-            
-            messageDiv.appendChild(contentDiv);
-            chatMessages.appendChild(messageDiv);
-            chatMessages.scrollTop = chatMessages.scrollHeight;
+        if (type === "negative") {
+          // Show feedback input for negative feedback
+          showFeedbackInput(messageData, feedbackContainer);
+        } else {
+          // For positive feedback, send immediately
+          sendFeedback(type, "", messageData, feedbackContainer);
+        }
+      }
+
+      function showFeedbackInput(messageData, feedbackContainer) {
+        const inputContainer = document.createElement("div");
+        inputContainer.className = "feedback-input-container";
+
+        const textarea = document.createElement("textarea");
+        textarea.className = "feedback-input";
+        textarea.placeholder = "What was wrong with this response? (optional)";
+
+        const submitBtn = document.createElement("button");
+        submitBtn.className = "feedback-submit-btn";
+        submitBtn.textContent = "Submit Feedback";
+        submitBtn.onclick = () => {
+          const comment = textarea.value.trim();
+          sendFeedback("negative", comment, messageData, feedbackContainer);
+          inputContainer.remove();
+        };
+
+        inputContainer.appendChild(textarea);
+        inputContainer.appendChild(submitBtn);
+        feedbackContainer.appendChild(inputContainer);
+        textarea.focus();
+      }
+
+      async function sendFeedback(feedbackType, userComment, messageData, feedbackContainer) {
+        try {
+          const response = await fetch("/api/feedback", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              feedbackType,
+              userComment,
+              lastQuestion: messageData.question,
+              lastResponse: messageData.response,
+              fullConversation: conversationHistory,
+              sessionId,
+            }),
+          });
+
+          const data = await response.json();
+
+          if (data.status === "success") {
+            const statusMsg = document.createElement("div");
+            statusMsg.className = "feedback-status";
+            statusMsg.textContent = "✓ Feedback recorded. Thank you!";
+            feedbackContainer.appendChild(statusMsg);
+          } else {
+            console.error("Failed to save feedback:", data);
+          }
+        } catch (error) {
+          console.error("Error sending feedback:", error);
+        }
+      }
+
+      function addMessage(content, isUser = false, isError = false, messageData = null) {
+        const messageWrapper = document.createElement("div");
+        messageWrapper.className = `message ${isUser ? "user" : "bot"}`;
+
+        const contentDiv = document.createElement("div");
+        contentDiv.className = "message-content";
+        if (isError) {
+          contentDiv.classList.add("error-message");
         }
 
-        function showTyping() {
-            typingIndicator.style.display = 'block';
-            chatMessages.scrollTop = chatMessages.scrollHeight;
+        if (isUser || isError) {
+          contentDiv.textContent = content;
+        } else {
+          contentDiv.innerHTML = formatResponse(content);
         }
 
-        function hideTyping() {
-            typingIndicator.style.display = 'none';
+        messageWrapper.appendChild(contentDiv);
+
+        // Add feedback buttons only for bot messages (not errors, not user messages)
+        if (!isUser && !isError && messageData) {
+          createFeedbackButtons(messageData, messageWrapper);
         }
 
-        async function sendMessage() {
-            const message = messageInput.value.trim();
-            if (!message) return;
+        chatMessages.appendChild(messageWrapper);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
 
-            // Add user message
-            addMessage(message, true);
-            messageInput.value = '';
-            sendButton.disabled = true;
-            showTyping();
-
-            try {
-                const response = await fetch('/api/chat', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({ message: message })
-                });
-
-                const data = await response.json();
-                hideTyping();
-
-                if (data.status === 'success') {
-                    addMessage(data.response);
-                } else {
-                    addMessage(data.error || 'Sorry, something went wrong. Please try again.', false, true);
-                }
-            } catch (error) {
-                hideTyping();
-                addMessage('Sorry, I couldn\'t connect to the server. Please try again.', false, true);
-                console.error('Error:', error);
-            } finally {
-                sendButton.disabled = false;
-                messageInput.focus();
-            }
+        // Add to conversation history
+        if (isUser) {
+          conversationHistory.push({
+            role: "user",
+            message: content,
+            timestamp: new Date().toISOString(),
+          });
+        } else if (!isError) {
+          conversationHistory.push({
+            role: "bot",
+            message: content,
+            timestamp: new Date().toISOString(),
+          });
         }
+      }
 
-        // Event listeners
-        chatForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            sendMessage();
-        });
+      function showTyping() {
+        typingIndicator.style.display = "block";
+        chatMessages.appendChild(typingIndicator);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
 
-        messageInput.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                sendMessage();
-            }
-        });
+      function hideTyping() {
+        typingIndicator.style.display = "none";
+      }
 
-        // Focus input on load
-        messageInput.focus();
+      async function sendMessage() {
+        const message = messageInput.value.trim();
+        if (!message) return;
+
+        // Add user message
+        addMessage(message, true);
+        const userQuestion = message;
+        messageInput.value = "";
+        sendButton.disabled = true;
+        showTyping();
+
+        try {
+          const response = await fetch("/api/chat", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ message: message }),
+          });
+
+          const data = await response.json();
+          hideTyping();
+
+          if (data.status === "success") {
+            const botResponse = data.response;
+            addMessage(botResponse, false, false, {
+              question: userQuestion,
+              response: botResponse,
+            });
+          } else {
+            addMessage(data.error || "Sorry, something went wrong. Please try again.", false, true);
+          }
+        } catch (error) {
+          hideTyping();
+          addMessage("Sorry, I couldn't connect to the server. Please try again.", false, true);
+          console.error("Error:", error);
+        } finally {
+          sendButton.disabled = false;
+          messageInput.focus();
+        }
+      }
+
+      // Event listeners
+      chatForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        sendMessage();
+      });
+
+      messageInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage();
+        }
+      });
+
+      // Focus input on load
+      messageInput.focus();
     </script>
-</body>
+  </body>
 </html>

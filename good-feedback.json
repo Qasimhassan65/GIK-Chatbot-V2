@@ -1,0 +1,52 @@
+[
+  {
+    "timestamp": "2025-10-12T15:55:33.349Z",
+    "feedbackType": "positive",
+    "userComment": "",
+    "lastQuestion": "hi",
+    "lastResponse": "Hello. I'm here to help answer your questions about the GIKI Undergraduate Admissions Policy. What would you like to know?",
+    "fullConversation": [
+      {
+        "role": "user",
+        "message": "hi",
+        "timestamp": "2025-10-12T15:55:30.873Z"
+      },
+      {
+        "role": "bot",
+        "message": "Hello. I'm here to help answer your questions about the GIKI Undergraduate Admissions Policy. What would you like to know?",
+        "timestamp": "2025-10-12T15:55:31.727Z"
+      }
+    ],
+    "sessionId": "sess_1760284529311"
+  },
+  {
+    "timestamp": "2025-10-12T15:55:51.967Z",
+    "feedbackType": "positive",
+    "userComment": "",
+    "lastQuestion": "yoooo",
+    "lastResponse": "It seems like you're excited. How can I help you with the GIKI Undergraduate Admissions Policy? Do you have a specific question?",
+    "fullConversation": [
+      {
+        "role": "user",
+        "message": "hi",
+        "timestamp": "2025-10-12T15:55:30.873Z"
+      },
+      {
+        "role": "bot",
+        "message": "Hello. I'm here to help answer your questions about the GIKI Undergraduate Admissions Policy. What would you like to know?",
+        "timestamp": "2025-10-12T15:55:31.727Z"
+      },
+      {
+        "role": "user",
+        "message": "yoooo",
+        "timestamp": "2025-10-12T15:55:49.129Z"
+      },
+      {
+        "role": "bot",
+        "message": "It seems like you're excited. How can I help you with the GIKI Undergraduate Admissions Policy? Do you have a specific question?",
+        "timestamp": "2025-10-12T15:55:50.108Z"
+      }
+    ],
+    "sessionId": "sess_1760284529311"
+  }
+]

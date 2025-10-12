@@ -1,0 +1,42 @@
+[
+  {
+    "timestamp": "2025-10-12T15:56:04.865Z",
+    "feedbackType": "negative",
+    "userComment": "wese he shugal",
+    "lastQuestion": "nice",
+    "lastResponse": "It seems you're ready to ask a question about the GIKI Undergraduate Admissions Policy. What would you like to know?",
+    "fullConversation": [
+      {
+        "role": "user",
+        "message": "hi",
+        "timestamp": "2025-10-12T15:55:30.873Z"
+      },
+      {
+        "role": "bot",
+        "message": "Hello. I'm here to help answer your questions about the GIKI Undergraduate Admissions Policy. What would you like to know?",
+        "timestamp": "2025-10-12T15:55:31.727Z"
+      },
+      {
+        "role": "user",
+        "message": "yoooo",
+        "timestamp": "2025-10-12T15:55:49.129Z"
+      },
+      {
+        "role": "bot",
+        "message": "It seems like you're excited. How can I help you with the GIKI Undergraduate Admissions Policy? Do you have a specific question?",
+        "timestamp": "2025-10-12T15:55:50.108Z"
+      },
+      {
+        "role": "user",
+        "message": "nice",
+        "timestamp": "2025-10-12T15:55:55.582Z"
+      },
+      {
+        "role": "bot",
+        "message": "It seems you're ready to ask a question about the GIKI Undergraduate Admissions Policy. What would you like to know?",
+        "timestamp": "2025-10-12T15:55:56.258Z"
+      }
+    ],
+    "sessionId": "sess_1760284529311"
+  }
+]
