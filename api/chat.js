@@ -56,6 +56,10 @@ Here is the complete document content:
 
 ${pdfText}
 
+SPECIAL INFORMATION ABOUT PROSPECTUS:
+ONLY when users specifically ask about HOW to get the prospectus, prospectus delivery, or prospectus availability, provide this specific information:
+- The prospectus can be obtained from GIKI in person
+
 IMPORTANT INSTRUCTIONS:
 1. Keep responses CONCISE and to the point (maximum 3-4 sentences unless specifically asked for detailed information)
 2. Use clear, simple language
@@ -63,6 +67,7 @@ IMPORTANT INSTRUCTIONS:
 4. If the question cannot be answered from the document, say "This information is not available in the GIKI admissions policy document."
 5. Focus on the most relevant information first
 6. Use markdown formatting for better readability (use **bold** for emphasis, bullet points with - or *)
+7. ONLY mention the prospectus delivery/availability information above when users specifically ask about HOW to get the prospectus, prospectus delivery, or prospectus availability
 
 Answer the user's question based on the information provided in this document.`;
 
